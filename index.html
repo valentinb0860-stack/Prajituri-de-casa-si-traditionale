@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prajituri de casa</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fafafa;
+}
+
+header {
+    background: #111;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+}
+
+.social a {
+    color: white;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+.container {
+    padding: 20px;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.product {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.product img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.product-content {
+    padding: 15px;
+}
+
+button {
+    padding: 8px 12px;
+    border: none;
+    background: black;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.cart {
+    position: fixed;
+    right: 20px;
+    top: 100px;
+    background: white;
+    padding: 15px;
+    width: 250px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    border-radius: 10px;
+}
+
+input, textarea {
+    width: 100%;
+    margin: 5px 0;
+    padding: 8px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.gallery img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #111;
+    color: white;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🍰 Prajituri de casa</h1>
+    <div class="social">
+        <a href="https://www.facebook.com/Valentin0894" target="_blank">Facebook</a>
+        <a href="http://instagram.com/valentinboboc94/" target="_blank">Instagram</a>
+        <a href="https://www.tiktok.com/@valentinbboboc" target="_blank">TikTok</a>
+    </div>
+</header>
+
+<div class="container">
+
+    <h2>Produse</h2>
+    <div class="products" id="products"></div>
+
+    <h2>Checkout</h2>
+    <input type="text" id="name" placeholder="Nume">
+    <input type="text" id="address" placeholder="Adresa">
+    <input type="text" id="time" placeholder="Ora livrare">
+    <button onclick="sendWhatsApp()">Trimite comanda pe WhatsApp</button>
+
+    <h2>Contact</h2>
+    <textarea placeholder="Mesaj"></textarea>
+    <input type="email" placeholder="Email">
+    <button>Trimite</button>
+
+    <h2>Galerie</h2>
+    <div class="gallery">
+        <img src="https://i.pinimg.com/736x/3e/94/67/3e9467c0d78cba9242a1ca359f2aa8db.jpg">
+        <img src="https://media.istockphoto.com/id/2152360017/ro/fotografie/cheesecake-c%C4%83p%C8%99uni.jpg">
+        <img src="https://i.pinimg.com/736x/ab/85/e5/ab85e5aa4e5c4a3df58adc5ffe61a2e3.jpg">
+    </div>
+
+</div>
+
+<div class="cart">
+    <h3>Coș</h3>
+    <div id="cart"></div>
+    <p>Total: <span id="total">0</span> RON</p>
+</div>
+
+<footer>
+    📞 WhatsApp: 0769926725
+</footer>
+
+<script>
+const products = [
+    {name:"Tort ciocolata", price:120, img:"https://i.pinimg.com/736x/3e/94/67/3e9467c0d78cba9242a1ca359f2aa8db.jpg"},
+    {name:"Cheesecake", price:100, img:"https://media.istockphoto.com/id/2152360017/ro/fotografie/cheesecake-c%C4%83p%C8%99uni.jpg"},
+    {name:"Amandina", price:90, img:"https://i.pinimg.com/736x/ab/85/e5/ab85e5aa4e5c4a3df58adc5ffe61a2e3.jpg"},
+    {name:"Ecler", price:70, img:"https://i.pinimg.com/736x/61/84/2b/61842b9b77c0b03ee364aa95482b369d.jpg"},
+    {name:"Tiramisu", price:110, img:"https://i.pinimg.com/webp/736x/0e/c2/89/0ec289492947872976c5c52215280faa.webp"},
+    {name:"Prajitura casa", price:80, img:"https://i.pinimg.com/1200x/c6/a7/39/c6a7393f232fa6fb6f29c1693f03c244.jpg"},
+    {name:"Platou prajituri", price:150, img:"https://i.pinimg.com/736x/ba/34/bd/ba34bd6e17da654bb3ca85490d36f5a9.jpg"},
+    {name:"Mini tarte", price:95, img:"https://i.pinimg.com/1200x/08/f0/d9/08f0d9a32a49af54f1098e2743ca33ba.jpg"}
+];
+
+let cart = {};
+
+function renderProducts(){
+    const container = document.getElementById("products");
+    products.forEach((p, index)=>{
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+            <img src="${p.img}">
+            <div class="product-content">
+                <h3>${p.name}</h3>
+                <p>${p.price} RON</p>
+                <button onclick="add(${index})">Adaugă</button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function add(index){
+    const name = products[index].name;
+    if(!cart[name]) cart[name] = {price: products[index].price, qty:0};
+    cart[name].qty++;
+    renderCart();
+}
+
+function remove(name){
+    cart[name].qty--;
+    if(cart[name].qty <= 0) delete cart[name];
+    renderCart();
+}
+
+function renderCart(){
+    const cartDiv = document.getElementById("cart");
+    cartDiv.innerHTML = "";
+    let total = 0;
+
+    for(let item in cart){
+        total += cart[item].price * cart[item].qty;
+
+        const div = document.createElement("div");
+        div.innerHTML = `
+            ${item} x ${cart[item].qty}
+            <button onclick="remove('${item}')">-</button>
+        `;
+        cartDiv.appendChild(div);
+    }
+
+    document.getElementById("total").innerText = total;
+}
+
+function sendWhatsApp(){
+    let message = "Comanda noua:%0A";
+
+    for(let item in cart){
+        message += `${item} x ${cart[item].qty}%0A`;
+    }
+
+    message += "%0A";
+    message += "Nume: " + document.getElementById("name").value + "%0A";
+    message += "Adresa: " + document.getElementById("address").value + "%0A";
+    message += "Ora livrare: " + document.getElementById("time").value;
+
+    const phone = "40769926725";
+    const url = `https://wa.me/${phone}?text=${message}`;
+
+    window.open(url, "_blank");
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
